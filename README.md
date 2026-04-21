@@ -32,16 +32,33 @@ agent-platform/
 
 ## How to Run
 
+### 0. Setup (recommended)
+Create and activate a virtual environment, then install dependencies.
+
+Windows (PowerShell):
+```bash
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+macOS/Linux (bash/zsh):
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
 ### 1. Install dependencies
 pip install -r requirements.txt
 
 ### 2. Start the API server
-uvicorn main:app --reload --port 8001
+uvicorn main:app --reload --port 8000
 
 ### 3. Start the UI (optional, separate terminal)
 streamlit run ui.py
 
-API docs auto-available at: http://localhost:8001/docs
+API docs auto-available at: http://localhost:8000/docs
 
 ---
 
@@ -57,7 +74,7 @@ Show a markdown table with columns: Method | Endpoint | Description
 | POST | /usage | Log a usage event between agents |
 | GET | /usage-summary | Get total usage units per agent |
 
-Full request/response details: see API_DOCS.md
+For full request/response details, see API_DOCS.md and the interactive docs at http://localhost:8000/docs.
 
 ---
 
@@ -119,4 +136,23 @@ avoiding full-table scans on every GET /usage-summary.
 (Fill this in manually before submitting)
 
 ---
+
+## Screenshots
+
+Place these images under a local folder like `screenshots/` and update paths if needed.
+
+Screenshot 1 — Swagger UI (/docs page showing all 5 routes collapsed)
+![Swagger UI](screenshots/swagger-ui.png)
+
+Screenshot 2 — Streamlit Overview page (2 agents registered + metrics visible)
+![Streamlit Overview](screenshots/ui-overview-page.png)
+
+Screenshot 3 — Successful agent registration page
+![Successful Registration](screenshots/ui-sucess-registration.png)
+
+Screenshot 4 — Streamlit Search page
+![Streamlit Search](screenshots/ui-search-agents.png)
+
+Screenshot 5 — Streamlit Usage logging page
+![Streamlit Usage](screenshots/ui-usage-page.png)
 
