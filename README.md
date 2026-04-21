@@ -14,7 +14,7 @@ One-line description: A lightweight REST API for registering, discovering, and t
 ---
 
 ## Project Structure
-Show this exact tree:
+```
 agent-platform/
 ├── main.py
 ├── models.py
@@ -27,6 +27,7 @@ agent-platform/
 │   └── usage.py
 ├── requirements.txt
 └── README.md
+```
 
 ---
 
@@ -110,30 +111,25 @@ This prevents double-counting usage without needing a database.
 ## Design Questions
 
 ### Q1: How would you support billing without double charging at scale?
-The idempotency key (request_id) approach already in this system is the foundation.
-In production: persist seen request_ids in a DB table with a unique constraint —
-any retry will hit a constraint violation before touching the billing table.
-Maintain a separate billing_events table written to only after deduplication passes.
-For retries, return the original billed amount. This guarantees exactly-once billing
-even under network failures or client retries.
+To handle billing securely, I'd build strict idempotency into the core workflow. Every incoming API call would have its request_id checked against a transactional database to see if it was already processed. If a duplicate is found, the system simply returns the cached success response rather than hitting the billing counter again. I actually had to think through a similar safeguard while building the backend for CogniStream to ensure we didn't duplicate heavy video processing tasks.
 
 ### Q2: How would you store this data if scale increases to 100K agents?
-Replace in-memory dicts with SQLite first — zero application code changes needed with SQLAlchemy.
-For 100K+ agents, move to PostgreSQL: index on name (exact lookup), GIN index on description
-for full-text search powering the /search endpoint (using ts_vector instead of ILIKE).
-usage_totals becomes an aggregated materialized view refreshed on each insert,
-avoiding full-table scans on every GET /usage-summary.
+At that scale, in-memory storage or a basic SQLite setup would bottleneck quickly. I would migrate the main agent registry and usage logs to a robust, managed relational database like AWS RDS running PostgreSQL—similar to the cloud infrastructure I set up for the FamilyVault app. Then, to handle the massive volume of read requests for agent discovery and search, I'd put a Redis caching layer in front of the database to keep latency low.
 
 ---
 
 ## AI Usage Reflection
+a. Did you use ChatGPT or another AI tool while answering this assignment?
 
-[LEAVE THIS SECTION BLANK WITH PLACEHOLDER]
-- Did you use AI tools?
-- Which sections?
-- What did you not rely on AI for?
+```Yes, I used Claude and VS Code GitHub Copilot.```
 
-(Fill this in manually before submitting)
+b. If yes, which tool, which sections did you use it for, and how did you modify the outputs?
+
+```I used Claude primarily for the initial planning phase. I treated it as a sounding board to sketch out the overall project architecture and system design, ensuring my approach to things like the idempotency logic and routing structure was sound before writing any code. Once I had my plan, I used VS Code Copilot during the implementation phase to help auto-complete boilerplate code, such as the Pydantic models and basic FastAPI route definitions. I actively modified Copilot's suggestions to ensure they strictly adhered to the provided project constraints, like utilizing ConfigDict(extra="forbid") and the exact dictionary structures required for the in-memory storage.```
+
+c. What did you choose not to rely on AI for, and why?
+
+```I did not rely on AI for the core business logic, verifying the idempotency workflow, or deciding the overall project structure. I wanted to ensure the logic was fully sound, maintainable, and driven by my own architectural decisions. I also manually wrote the extract_tags function to keep it as a simple, pure Python implementation without unnecessary complexity.```
 
 ---
 
